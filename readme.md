@@ -1,6 +1,6 @@
 # WanGP on Kaggle — Run AI Video, Image & Audio Models on Free T4 GPUs
 
-Run the latest **WanGP** (formerly Wan2GP) on Kaggle using its free GPU runtime.
+I adapted the [original Kaggle notebook](https://github.com/kayas881/WanGP-Kaggle) so I could experiment with WanGP on a T4 when my own hardware could not keep up. WanGP (formerly Wan2GP), the interface, and the generation models come from their upstream projects.
 
 This notebook installs WanGP, launches its Gradio WebUI with a public link, and redirects large downloaded models to Kaggle's temporary storage so your normal working directory stays clean.
 
@@ -15,57 +15,17 @@ This notebook installs WanGP, launches its Gradio WebUI with a public link, and 
 
 [WanGP](https://github.com/deepbeepmeep/Wan2GP) is an open-source, local-first WebUI for generative AI. It brings multiple open models together in one interface for video, image, audio, and text-to-speech creation.
 
-It is made for people with limited GPU VRAM. Depending on the model and quantization format, some workloads can run with approximately **6 GB of VRAM**, while Kaggle's T4 has **16 GB VRAM**.  
+WanGP brings video, image, audio, and speech workflows into one interface. The upstream model list changes over time. A workflow’s memory needs depend on its checkpoint, quantization, resolution, and duration. The [upstream documentation](https://github.com/deepbeepmeep/Wan2GP/tree/main/docs) is the place to check current model support.
 
----
+The [notebook](wangpp.ipynb) installs a CUDA 12.6 PyTorch 2.6.0 stack and SageAttention 1.0.6, then installs upstream requirements and launches with profile 4 and SDPA. On rerun the first cell fetches and hard-resets the notebook’s Wan2GP clone to `origin/main`. Record the fetched revision and package versions when comparing sessions. Save any local upstream edits before running that cell again.
 
-## What You Can Create
-
-| Area | Things you can do |
-|---|---|
-| **Text to Video** | Generate short videos from a text prompt |
-| **Image to Video** | Animate a starting image into a video |
-| **Video to Video** | Restyle, transform, or enhance an existing video |
-| **Character Animation** | Use a reference/start image and a control video to animate a character |
-| **Image Generation** | Create images from text using supported image models |
-| **Image Inpainting** | Upload an image, mask an area, and add, remove, or replace objects/people |
-| **Image Outpainting** | Expand an image beyond its original borders |
-| **Upscaling** | Improve image/video resolution with spatial and temporal upscalers |
-| **Audio Generation** | Generate sound effects, music, or video audio with supported models |
-| **Text to Speech** | Generate spoken audio with supported TTS models |
-| **LoRAs and Finetunes** | Apply compatible LoRAs and add supported custom model checkpoints |
-| **Batch / Queue Jobs** | Queue generations and process them one after another |
-| **API / MCP** | Integrate WanGP generation features into your own apps and AI agents |
-
-WanGP supports model families including **Wan 2.1/2.2**, **LTX-2**, **Hunyuan Video**, **Qwen Image**, **Flux**, **Krea2**, **HiDream**, and multiple audio/TTS models. Available models and options can change as the upstream project is updated.  
-
----
-
-## What’s New in WanGP
-
-WanGP has expanded far beyond its original Wan video-generation workflow:
-
-- **Multi-modal workspace:** Video, image, audio, and TTS workflows in one WebUI
-- **Low-VRAM support:** Model offloading, quantized checkpoint formats, and hardware-aware setup help run selected workloads on constrained GPUs
-- **Quantized model support:** Options can include formats such as int8, FP8, GGUF, NVFP4, and Nunchaku, depending on model support
-- **Modern video models:** Wan 2.1/2.2, LTX-2, Hunyuan Video, LongCat, MagiHuman, and derived/finetuned models
-- **Modern image models:** Qwen Image, Flux, Krea2, Z-Image, HiDream, and Ideogram-related workflows
-- **Creation tools:** Mask editor, background removal, pose/depth/flow extraction, media galleries, prompt helpers, and output reuse
-- **Upscaling and post-processing:** RIFE / temporal upscaling, FlashVSR, Lanczos, spatial upscaling, and audio remuxing
-- **LoRA and finetune support:** Apply custom styles and compatible model variants
-- **Queues and headless processing:** Prepare multiple jobs in the UI and process saved queues
-- **API and MCP support:** Connect WanGP to external programs and AI-agent workflows
-
-> [!NOTE]
-> WanGP changes frequently. This notebook runs `git fetch` and `git reset --hard origin/main` to retrieve the latest upstream source when re-run.
-
----
+The checked-in July 2026 notebook output records a successful Gradio launch. That run shows the interface starting. It leaves current upstream compatibility and individual model runs open.
 
 ## Why Kaggle?
 
 You do **not** need to own a powerful local GPU to experiment with these models.
 
-Kaggle can provide a **T4 x2** runtime. Each T4 has **16 GB VRAM**, which is enough for many low-VRAM/quantized WanGP workflows.
+Choose a Kaggle T4 runtime if one is available. A T4 is a 16 GB-class card. Usable memory depends on the runtime and model.
 
 ### Important: 2x T4 is not 32 GB VRAM
 
@@ -101,6 +61,8 @@ It achieves this through a symbolic link:
         ↓
 /kaggle/tmp/WanGP/ckpts
 ```
+
+If a real `ckpts` directory already exists at the upstream path, the launch cell removes it before creating the link. Copy any files you want to keep out of that directory before rerunning the cell on an existing workspace.
 
 ### What goes where?
 
@@ -154,7 +116,7 @@ The last cell prints a public URL that looks like:
 https://xxxxxxxx.gradio.live
 ```
 
-Open that link in your browser.
+Open the link in your browser. The share URL exposes the active interface while the notebook is running. Use material you are comfortable processing in that session.
 
 ![Example public Gradio link](screenshots/gradio-link.png)
 
@@ -283,7 +245,7 @@ The normal WanGP path is only a symlink:
 ## Credits
 
 - **WanGP / Wan2GP:** [DeepBeepMeep](https://github.com/deepbeepmeep/Wan2GP)
-- **Notebook setup:** Kaggle-oriented launcher with temporary checkpoint storage
+- **Notebook adaptation:** Ayan Salmani · Kaggle setup, T4 dependency choices and temporary checkpoint storage
 - **Kaggle:** GPU notebook runtime provider
 
 WanGP is free to run locally under its project license. Follow the licenses and acceptable-use terms for WanGP, Kaggle, and every model you download.
